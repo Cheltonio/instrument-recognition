@@ -86,8 +86,8 @@ def model_comparison(rows, ci, path):
     ax.set_yticks(range(len(rows)), [r[0] for r in rows])
     ax.set_xlim(0, 1.12)
     ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_xlabel("macro-F1, single-instrument test excerpts (line = 95% bootstrap interval)")
-    ax.set_title("Models vs. non-AI baselines on held-out test music")
+    ax.set_xlabel("average score per instrument (macro-F1), single-instrument test clips")
+    ax.set_title("Models vs. simple baselines on unseen test music")
     ax.grid(axis="y", visible=False)
     _save(fig, path)
 
@@ -143,7 +143,7 @@ def learning_curve(curve, path):
         ax.plot(xs, m, marker="o", color=color, lw=2, label=label)
         ax.fill_between(xs, m - s, m + s, color=color, alpha=0.18, lw=0)
     ax.set_xlabel("share of training songs used (%)")
-    ax.set_ylabel("macro-F1")
+    ax.set_ylabel("avg. score per instrument (macro-F1)")
     ax.set_ylim(0, 1)
     ax.legend(loc="lower right")
     ax.set_title("Does more training data close the gap?")
@@ -169,8 +169,9 @@ def make_all(results: dict, fig_dir) -> None:
     class_balance([d["train_per_class"][c] for c in INSTRUMENTS], fig_dir / "class_balance.png")
     kinds = {"Majority class": "baseline-trivial", "Hand-written rules": "baseline-rules"}
     order = ["Majority class", "Hand-written rules", "Logistic regression", "Random forest", "Gradient boosting"]
-    rows = [(n, test[n]["macro_f1"], kinds.get(n, "ai")) for n in order if n in test]
-    ci = {n: tuple(v["macro_f1"]) for n, v in results["bootstrap_ci_95"].items()}
+    shown = {"Majority class": "Always guess most common"}
+    rows = [(shown.get(n, n), test[n]["macro_f1"], kinds.get(n, "ai")) for n in order if n in test]
+    ci = {shown.get(n, n): tuple(v["macro_f1"]) for n, v in results["bootstrap_ci_95"].items()}
     model_comparison(rows, ci, fig_dir / "model_comparison.png")
     confusion(test[best]["confusion"], f"{best}: confusion matrix on test music", fig_dir / "confusion_matrix.png")
     per_class_f1(

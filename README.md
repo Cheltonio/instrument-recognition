@@ -77,7 +77,7 @@ the code works, including skipping a deliberately corrupt file. Its numbers mean
   split **by recording** from the training data.
 * **Baselines (non-AI):** majority class; hand-written rules (`src/rules.py`).
 * **Test:** the official IRMAS test split, evaluated once after model selection. Longer test excerpts are
-  scored window by window and averaged. Reported: accuracy and macro-F1 on single-instrument excerpts,
+  scored window by window and averaged. Reported: accuracy and macro-F1 (average score per instrument) on single-instrument excerpts,
   top-1 hit rate and mean average precision on all excerpts, 95% bootstrap intervals.
 * **Error handling:** unreadable files are skipped and reported; mono/stereo and sample rates are normalised;
   short clips are zero-padded; unknown labels are ignored; missing folders give a clear message.
